@@ -1,0 +1,26 @@
+{"ev": "load", "model_dir": "Qwen/Qwen2.5-Coder-3B-Instruct", "K": 8, "T": 0.8, "n_prob": 24, "t": 0.0}
+{"ev": "prob", "task_id": "HumanEval/10", "pass_at_k": 3, "K": 8, "best_reward": 3.0, "t": 53.4}
+{"ev": "prob", "task_id": "HumanEval/19", "pass_at_k": 7, "K": 8, "best_reward": 3.0, "t": 91.3}
+{"ev": "prob", "task_id": "HumanEval/26", "pass_at_k": 4, "K": 8, "best_reward": 3.0, "t": 111.5}
+{"ev": "prob", "task_id": "HumanEval/32", "pass_at_k": 0, "K": 8, "best_reward": 0.0, "t": 182.1}
+{"ev": "prob", "task_id": "HumanEval/38", "pass_at_k": 0, "K": 8, "best_reward": 0.0, "t": 219.1}
+{"ev": "prob", "task_id": "HumanEval/44", "pass_at_k": 8, "K": 8, "best_reward": 3.0, "t": 246.6}
+{"ev": "prob", "task_id": "HumanEval/50", "pass_at_k": 0, "K": 8, "best_reward": 0.0, "t": 260.6}
+{"ev": "prob", "task_id": "HumanEval/53", "pass_at_k": 8, "K": 8, "best_reward": 3.0, "t": 271.2}
+{"ev": "prob", "task_id": "HumanEval/64", "pass_at_k": 6, "K": 8, "best_reward": 3.0, "t": 311.1}
+{"ev": "prob", "task_id": "HumanEval/75", "pass_at_k": 2, "K": 8, "best_reward": 3.0, "t": 358.8}
+{"ev": "prob", "task_id": "HumanEval/91", "pass_at_k": 0, "K": 8, "best_reward": 0.833, "t": 389.4}
+{"ev": "prob", "task_id": "HumanEval/108", "pass_at_k": 0, "K": 8, "best_reward": 0.875, "t": 437.7}
+{"ev": "prob", "task_id": "HumanEval/115", "pass_at_k": 0, "K": 8, "best_reward": 0.8, "t": 456.9}
+{"ev": "prob", "task_id": "HumanEval/120", "pass_at_k": 1, "K": 8, "best_reward": 3.0, "t": 500.6}
+{"ev": "prob", "task_id": "HumanEval/125", "pass_at_k": 6, "K": 8, "best_reward": 3.0, "t": 537.5}
+{"ev": "prob", "task_id": "HumanEval/127", "pass_at_k": 0, "K": 8, "best_reward": 0.75, "t": 609.3}
+{"ev": "prob", "task_id": "HumanEval/130", "pass_at_k": 0, "K": 8, "best_reward": 0.2, "t": 665.5}
+{"ev": "prob", "task_id": "HumanEval/132", "pass_at_k": 0, "K": 8, "best_reward": 0.929, "t": 720.2}
+{"ev": "prob", "task_id": "HumanEval/134", "pass_at_k": 0, "K": 8, "best_reward": 0.9, "t": 761.8}
+{"ev": "prob", "task_id": "HumanEval/142", "pass_at_k": 2, "K": 8, "best_reward": 3.0, "t": 833.9}
+{"ev": "prob", "task_id": "HumanEval/145", "pass_at_k": 0, "K": 8, "best_reward": 0.5, "t": 862.8}
+{"ev": "prob", "task_id": "HumanEval/151", "pass_at_k": 8, "K": 8, "best_reward": 2.857, "t": 892.9}
+{"ev": "prob", "task_id": "HumanEval/155", "pass_at_k": 4, "K": 8, "best_reward": 3.0, "t": 920.5}
+{"ev": "prob", "task_id": "HumanEval/163", "pass_at_k": 1, "K": 8, "best_reward": 3.0, "t": 948.7}
+{"ev": "DONE", "candidates_passk_gt0": ["HumanEval/10", "HumanEval/19", "HumanEval/26", "HumanEval/44", "HumanEval/53", "HumanEval/64", "HumanEval/75", "HumanEval/120", "HumanEval/125", "HumanEval/142", "HumanEval/151", "HumanEval/155", "HumanEval/163"], "n_candidates": 13, "n_total": 24, "t": 948.7}
