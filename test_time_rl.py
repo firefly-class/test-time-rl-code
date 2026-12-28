@@ -26,6 +26,11 @@ import sys
 import time
 from pathlib import Path
 
+import torch
+import torch.nn.functional as F
+from peft import LoraConfig, get_peft_model
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
 log = logging.getLogger("test_time_rl")
 
 THIS = Path(__file__).resolve().parent
@@ -183,13 +188,10 @@ def cosine_anneal(step: int, total: int, hi: float, lo: float) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# Model and policy helpers (torch/transformers imported lazily for CPU tests)
+# Model and policy helpers
 # --------------------------------------------------------------------------- #
 def load_policy(dtype, model_dir: str):
     """Load the frozen base model and wrap it with a fresh rank-16 LoRA adapter."""
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    from peft import LoraConfig, get_peft_model
-
     ggufs = glob.glob(os.path.join(model_dir, "*.gguf")) if os.path.isdir(model_dir) else []
     kw = {"gguf_file": os.path.basename(ggufs[0])} if ggufs else {}
     tok = AutoTokenizer.from_pretrained(model_dir, **kw)
@@ -227,8 +229,6 @@ def seq_logprob(model, full_ids, prompt_len: int, want_entropy: bool = False):
     Restricts lm_head projection to generated positions only so backward passes
     fit comfortably inside 16 GB of VRAM.
     """
-    import torch.nn.functional as F
-
     n_gen = full_ids.shape[1] - prompt_len
     out = model(full_ids, use_cache=False, logits_to_keep=n_gen + 1)
     logits = out.logits[0, :-1, :]
@@ -253,28 +253,27 @@ def train_mode(model) -> None:
     model.get_base_model().config.use_cache = False
 
 
+@torch.no_grad()
 def anchor_passrate(model, tok, anchors: list[dict], system: str, max_new: int) -> float:
     """Measure greedy pass rate on held-out anchor problems to catch forgetting."""
-    import torch
-
     gen_mode(model)
     model.eval()
     n_ok = 0
-    with torch.no_grad():
-        for prob in anchors:
-            ids = build_prompt_ids(tok, prob, system)
-            out = model.generate(
-                ids, do_sample=False, max_new_tokens=max_new,
-                use_cache=True, pad_token_id=tok.pad_token_id,
-            )
-            gen = out[0, ids.shape[1]:]
-            code = extract_code(tok.decode(gen, skip_special_tokens=True))
-            _, passed, _ = compute_reward(prob, code)
-            n_ok += int(passed)
+    for prob in anchors:
+        ids = build_prompt_ids(tok, prob, system)
+        out = model.generate(
+            ids, do_sample=False, max_new_tokens=max_new,
+            use_cache=True, pad_token_id=tok.pad_token_id,
+        )
+        gen = out[0, ids.shape[1]:]
+        code = extract_code(tok.decode(gen, skip_special_tokens=True))
+        _, passed, _ = compute_reward(prob, code)
+        n_ok += int(passed)
     model.train()
     return n_ok / max(1, len(anchors))
 
 
+@torch.no_grad()
 def greedy_pass(model, tok, prob: dict, system: str, max_new: int) -> bool:
     """Check deterministic greedy decoding on the target problem.
 
@@ -282,18 +281,15 @@ def greedy_pass(model, tok, prob: dict, system: str, max_new: int) -> bool:
     that probability mass actually shifted in the weights rather than relying on
     a lucky high-temperature sample.
     """
-    import torch
-
     gen_mode(model)
     model.eval()
-    with torch.no_grad():
-        ids = build_prompt_ids(tok, prob, system)
-        out = model.generate(
-            ids, do_sample=False, max_new_tokens=max_new,
-            use_cache=True, pad_token_id=tok.pad_token_id,
-        )
-        code = extract_code(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
-        _, passed, _ = compute_reward(prob, code)
+    ids = build_prompt_ids(tok, prob, system)
+    out = model.generate(
+        ids, do_sample=False, max_new_tokens=max_new,
+        use_cache=True, pad_token_id=tok.pad_token_id,
+    )
+    code = extract_code(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
+    _, passed, _ = compute_reward(prob, code)
     model.train()
     return bool(passed)
 
@@ -302,8 +298,6 @@ def greedy_pass(model, tok, prob: dict, system: str, max_new: int) -> bool:
 # Main per-instance RL loop
 # --------------------------------------------------------------------------- #
 def run(args: argparse.Namespace) -> int:
-    import torch
-
     t0 = time.time()
     log_path = Path(args.log)
     log_path.parent.mkdir(parents=True, exist_ok=True)
